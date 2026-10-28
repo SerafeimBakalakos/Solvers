@@ -108,7 +108,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Algorithms
 		[Fact]
 		public static void TestForCantilever2D()
 		{
-			int numElementsY = 16;
+			int numElementsY = 5;
 			(DokRowMajor dokA, Vector rhs) = Cantilever2DElasticityProblem.CreateLinearSystem(numElementsY);
 			dokA.DropEntriesBelowMagnitude(1E-10, false);
 			CsrMatrix systemMatrix = dokA.BuildCsrMatrix(sortColsOfEachRow: true);

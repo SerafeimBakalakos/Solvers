@@ -19,11 +19,12 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 	using MGroup.MSolve.Discretization.Entities;
 	using MGroup.Solvers.DofOrdering;
 	using MGroup.Solvers.LinearAlgebraExtensions.Matrices.Builders;
+	using MGroup.Solvers.Multigrid.Geometric.Grids;
 
 	public static class Cantilever2DElasticityProblem
 	{
-		public const double LengthX = 2.0;
-		public const double LengthY = 1.0;
+		private const double LengthX = 2.0;
+		private const double LengthY = 1.0;
 
 		private const double TotalLoad = 6000.0;
 		private const double ElasticityModulus = 9.0e5;
@@ -32,6 +33,8 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 
 		private static readonly int[] LocalDx = { 0, 1, 1, 0 };
 		private static readonly int[] LocalDy = { 0, 0, 1, 1 };
+
+		public static double[] Centroid => [LengthX / 2.0, LengthY / 2.0];
 
 		public static (DokRowMajor A, Vector b) CreateLinearSystem(int numElementsY)
 		{
@@ -122,7 +125,14 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 			return (A, b);
 		}
 
-		public static IModel CreateModel(int numElementsY)
+		public static UniformGrid2D CreateGridFinest(int numElementsY)
+		{
+			var grid = new UniformGrid2D(2 * numElementsY + 1, numElementsY + 1);
+			grid.SetMajorAxis(0);
+			return grid;
+		}
+
+		public static Model CreateModel(int numElementsY)
 		{
 			int numElementsX = 2 * numElementsY;
 			int numNodesX = numElementsX + 1;

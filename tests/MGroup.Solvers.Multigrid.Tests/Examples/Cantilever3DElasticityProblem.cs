@@ -20,12 +20,13 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 	using MGroup.MSolve.Discretization.Entities;
 	using MGroup.Solvers.DofOrdering;
 	using MGroup.Solvers.LinearAlgebraExtensions.Matrices.Builders;
+	using MGroup.Solvers.Multigrid.Geometric.Grids;
 
 	public static class Cantilever3DElasticityProblem
 	{
-		public const double LengthX = 3.0;
-		public const double LengthY = 1.0;
-		public const double LengthZ = 2.0;
+		private const double LengthX = 3.0;
+		private const double LengthY = 1.0;
+		private const double LengthZ = 2.0;
 
 		private const double TotalLoadY = 4000.0;
 		private const double TotalLoadZ = 3000.0;
@@ -47,6 +48,9 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 		private static readonly int[] LocalDx = { 0, 1, 1, 0, 0, 1, 1, 0 };
 		private static readonly int[] LocalDy = { 0, 0, 1, 1, 0, 0, 1, 1 };
 		private static readonly int[] LocalDz = { 0, 0, 0, 0, 1, 1, 1, 1 };
+		private static readonly int[] BatheOrder = { 6, 7, 4, 5, 2, 3, 0, 1 };
+
+		public static double[] Centroid => [LengthX / 2.0, LengthY / 2.0, LengthZ / 2.0];
 
 		public static (DokRowMajor A, Vector b) CreateLinearSystem(int numElementsY)
 		{
@@ -144,7 +148,14 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 			return (A, b);
 		}
 
-		public static IModel CreateModel(int numElementsY)
+		public static UniformGrid3D CreateGridFinest(int numElementsY)
+		{
+			var grid = new UniformGrid3D(3 * numElementsY + 1, numElementsY + 1, 2 * numElementsY + 1);
+			grid.SetMajorMinorAxis(0, 2);
+			return grid;
+		}
+
+		public static Model CreateModel(int numElementsY)
 		{
 			int numElementsX = 3 * numElementsY;
 			int numElementsZ = 2 * numElementsY;
@@ -190,7 +201,9 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 						var nodes = new INode[8];
 						for (int a = 0; a < 8; a++)
 						{
-							nodes[a] = model.GetNode(GlobalNode(i + LocalDx[a], j + LocalDy[a], k + LocalDz[a], numElementsX, numElementsY));
+							int b = BatheOrder[a];
+
+							nodes[a] = model.GetNode(GlobalNode(i + LocalDx[b], j + LocalDy[b], k + LocalDz[b], numElementsX, numElementsY));
 						}
 
 						ContinuumElement3D element = elemFactory.CreateElement(CellType.Hexa8, nodes);

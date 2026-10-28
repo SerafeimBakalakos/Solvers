@@ -18,7 +18,6 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 
 	public class SaAmgSolverBuilder
 	{
-		private readonly IDofOrderer dofOrderer;
 		private readonly SaAmgAlgorithm.Builder multigridBuilder;
 
 		private IProblemDependentNullspaceCandidateSelectionStrategy nullspaceCandidateSelection;
@@ -47,7 +46,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 
 		public double DropToleranceForSmallEntriesOfSystemMatrix { get; set; } = -1;
 
-		public StandaloneMultigridSolver BuildStandaloneSolver(Model model, IDofType[] dofsPerNode)
+		public StandaloneMultigridSolver BuildStandaloneSolver(Model model)
 		{
 			GlobalAlgebraicModel<CsrMatrix > algebraicModel = BuildAlgebraicModel(model);
 			
@@ -61,7 +60,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 			return new StandaloneMultigridSolver(algebraicModel, mg);
 		}
 
-		public PcgSolverWithMultigridPreconditioner BuildPcgMultigridSolver(Model model, IDofType[] dofsPerNode, PcgAlgorithm pcg)
+		public PcgSolverWithMultigridPreconditioner BuildPcgMultigridSolver(Model model, PcgAlgorithm pcg)
 		{
 			GlobalAlgebraicModel<CsrMatrix> algebraicModel = BuildAlgebraicModel(model);
 
@@ -82,7 +81,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 			assembler.SortColsOfEachRow = true;
 			assembler.DropEntryTolerance = DropToleranceForSmallEntriesOfSystemMatrix;
 
-			return new GlobalAlgebraicModel<CsrMatrix>(model, dofOrderer, assembler);
+			return new GlobalAlgebraicModel<CsrMatrix>(model, DofOrderer, assembler);
 		}
 	}
 }

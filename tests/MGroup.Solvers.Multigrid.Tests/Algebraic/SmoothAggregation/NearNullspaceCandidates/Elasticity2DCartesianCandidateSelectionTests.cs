@@ -27,10 +27,8 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.NearNullspa
 		public static void TestChooseCandidateVectors_Cantilever8x4Elements()
 		{
 			CsrMatrix systemMatrix = Cantilever2D_8x4Elements_SaAmgResults.GetSystemMatrix(0);
-			double Lx = Cantilever2DElasticityProblem.LengthX;
-			double Ly = Cantilever2DElasticityProblem.LengthY;
 
-			double[] centroid = [Lx / 2.0, Ly / 2.0];
+			double[] centroid = Cantilever2DElasticityProblem.Centroid;
 			IDofType[] translationDofs = [StructuralDof.TranslationX, StructuralDof.TranslationY];
 			var candidateSelectionStrategy = new Elasticity2DCartesianCandidateSelection(translationDofs, centroid);
 

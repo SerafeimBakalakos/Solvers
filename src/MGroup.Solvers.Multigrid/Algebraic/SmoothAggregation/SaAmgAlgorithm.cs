@@ -38,10 +38,6 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 			this.saOperatorHierarchy = operatorHierarchy;
 		}
 
-		//public override MultigridSolverLogger Logger => SaAmgLogger;
-
-		//public SaAmgSolverLogger SaAmgLogger { get; }
-		
 		public override void Initialize() { } // Everything depends on the system matrix
 		
 		protected override void PrepareLevelProgression()

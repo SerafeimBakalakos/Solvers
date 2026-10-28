@@ -31,11 +31,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.NearNullspa
 			(DokRowMajor dokA, _) = Cantilever3DElasticityProblem.CreateLinearSystem(numElementsY);
 			CsrMatrix systemMatrix = dokA.BuildCsrMatrix(sortColsOfEachRow: true);
 
-			double Lx = Cantilever3DElasticityProblem.LengthX;
-			double Ly = Cantilever3DElasticityProblem.LengthY;
-			double Lz = Cantilever3DElasticityProblem.LengthZ;
-
-			double[] centroid = [Lx / 2.0, Ly / 2.0, Lz / 2.0];
+			double[] centroid = Cantilever3DElasticityProblem.Centroid;
 			IDofType[] translationDofs = [StructuralDof.TranslationX, StructuralDof.TranslationY, StructuralDof.TranslationZ];
 			var candidateSelectionStrategy = new Elasticity3DCartesianCandidateSelection(translationDofs, centroid);
 
