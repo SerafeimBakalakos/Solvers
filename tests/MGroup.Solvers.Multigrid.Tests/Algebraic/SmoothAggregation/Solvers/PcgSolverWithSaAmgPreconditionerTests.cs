@@ -10,6 +10,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Solvers
 	using MGroup.Constitutive.Structural;
 	using MGroup.LinearAlgebra.Implementations.Managed;
 	using MGroup.LinearAlgebra.Iterative.PreconditionedConjugateGradient;
+	using MGroup.LinearAlgebra.Iterative.PreconditionedConjugateGradient.Logging;
 	using MGroup.LinearAlgebra.Matrices;
 	using MGroup.LinearAlgebra.Vectors;
 	using MGroup.MSolve.Discretization.Dofs;
@@ -72,16 +73,18 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Solvers
 			// Setup PCG
 			var pcgBuilder = new PcgAlgorithm.Factory();
 			pcgBuilder.ResidualTolerance = 1E-8;
+			pcgBuilder.Logger = new ResidualNormRatioLogger();
 			PcgAlgorithm pcg = pcgBuilder.Build();
 
 			// Setup multigrid solver
 			var solverBuilder = new SaAmgSolverBuilder(mgBuilder);
 			solverBuilder.DropToleranceForSmallEntriesOfSystemMatrix = 1E-10;
 			solverBuilder.ConfigureForElasticity2D(translationDofs, centroid);
-			PcgSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcg);
+			IterativeSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcg);
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
+			PrintUtilities.PrintResidualHistory(solver, pcg);
 
 			// Checks
 			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);
@@ -114,18 +117,17 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Solvers
 			// Setup PCG
 			var pcgBuilder = new PcgAlgorithm.Factory();
 			pcgBuilder.ResidualTolerance = 1E-8;
+			pcgBuilder.Logger = new ResidualNormRatioLogger();
 			PcgAlgorithm pcg = pcgBuilder.Build();
 
 			// Setup multigrid solver
 			var solverBuilder = new SaAmgSolverBuilder(mgBuilder);
 			solverBuilder.DropToleranceForSmallEntriesOfSystemMatrix = 1E-10;
 			solverBuilder.ConfigureForElasticity3D(translationDofs, centroid);
-			PcgSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcg);
+			IterativeSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcg);
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
-
-			//PrintResidualHistory(solver.Logger);
 
 			// Checks
 			Model refModel = Cantilever3DElasticityProblem.CreateModel(numElementsY);

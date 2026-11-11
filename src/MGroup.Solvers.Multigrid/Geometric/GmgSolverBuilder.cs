@@ -39,13 +39,13 @@ namespace MGroup.Solvers.Multigrid.Geometric
 			return new StandaloneMultigridSolver(algebraicModel, mg);
 		}
 
-		public PcgSolverWithMultigridPreconditioner BuildPcgMultigridSolver(Model model, IDofType[] dofsPerNode, PcgAlgorithm pcg)
+		public IterativeSolverWithMultigridPreconditioner BuildPcgMultigridSolver(Model model, IDofType[] dofsPerNode, PcgAlgorithm pcg)
 		{
 			GlobalAlgebraicModel<CsrMatrix> algebraicModel = BuildAlgebraicModel(model);
 			var freeDofProvider = new StandardFreeDofProvider(model, dofsPerNode, () => algebraicModel.SubdomainFreeDofOrdering);
 			GmgAlgorithm mg = multigridBuilder.Build(freeDofProvider);
 
-			return new PcgSolverWithMultigridPreconditioner(algebraicModel, mg, pcg);
+			return new IterativeSolverWithMultigridPreconditioner(algebraicModel, mg, pcg);
 		}
 
 		private GlobalAlgebraicModel<CsrMatrix> BuildAlgebraicModel(Model model)

@@ -67,7 +67,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Solvers
 			mgBuilder.CoarsestSystemSolver = new CholeskyCscCoarseSolver(mgBuilder.LinearAlgebraProvider, new AmdSymmetricOrdering());
 			mgBuilder.CycleSchedule = new VCycleSchedule();
 			mgBuilder.DiscardIntermediateHierarchyData = true;
-			mgBuilder.ResidualTolerance = 1E-7;
+			mgBuilder.ResidualTolerance = 1E-10;
 
 			// Setup multigrid solver
 			var solverBuilder = new SaAmgSolverBuilder(mgBuilder);
@@ -77,6 +77,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Solvers
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
+			PrintUtilities.PrintResidualHistory(solver);
 
 			// Checks
 			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);

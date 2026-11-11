@@ -15,7 +15,7 @@ namespace MGroup.Solvers.Multigrid
 	using MGroup.Solvers.LinearSystem;
 	using MGroup.Solvers.Multigrid.Algorithms;
 
-	public class PcgSolverWithMultigridPreconditioner : ISolver
+	public class IterativeSolverWithMultigridPreconditioner : ISolver
 	{
 		private readonly GlobalAlgebraicModel<CsrMatrix> algebraicModel;
 		private readonly IMultigridAlgorithm multigrid;
@@ -25,7 +25,7 @@ namespace MGroup.Solvers.Multigrid
 		private bool isInitialized = false;
 		private bool systemMatrixHasChanged = true;
 
-		public PcgSolverWithMultigridPreconditioner(GlobalAlgebraicModel<CsrMatrix> algebraicModel, IMultigridAlgorithm multigrid, PcgAlgorithm pcg)
+		public IterativeSolverWithMultigridPreconditioner(GlobalAlgebraicModel<CsrMatrix> algebraicModel, IMultigridAlgorithm multigrid, PcgAlgorithm pcg)
 		{
 			this.algebraicModel = algebraicModel;
 			this.multigrid = multigrid;

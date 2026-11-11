@@ -62,6 +62,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
+			PrintUtilities.PrintResidualHistory(solver);
 
 			// Checks
 			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);
@@ -93,6 +94,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
+			//PrintUtilities.PrintResidualHistory(solver);
 
 			// Checks
 			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);
