@@ -12,6 +12,8 @@ namespace MGroup.Solvers.Multigrid.Tests.Utilities
 	{
 		public string ExtraInfo { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
+		public LoggerTimer CreateTimer() => new LoggerTimer(this);
+
 		public void ExecuteAndTime(string taskName, Action operation) => throw new NotImplementedException();
 
 		public int GetNumDofs(int analysisStep, string category) => throw new NotImplementedException();

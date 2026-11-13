@@ -21,6 +21,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 	using MGroup.Solvers.LinearAlgebraExtensions.Iterative.Stationary.CSR;
 	using MGroup.Solvers.LinearAlgebraExtensions.Reordering;
 	using MGroup.Solvers.LinearSystem;
+	using MGroup.Solvers.Logging;
 	using MGroup.Solvers.Multigrid.CoarseSystemSolvers;
 	using MGroup.Solvers.Multigrid.CycleSchedules;
 	using MGroup.Solvers.Multigrid.Geometric;
@@ -41,7 +42,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 		[Fact]
 		private static void TestCantilever2D()
 		{
-			int numElementsY = 32;
+			int numElementsY = 64;
 			Model model = Cantilever2DElasticityProblem.CreateModel(numElementsY);
 			UniformGrid2D grid = Cantilever2DElasticityProblem.CreateGridFinest(numElementsY);
 			IDofType[] dofsPerNode = [StructuralDof.TranslationX, StructuralDof.TranslationY];
@@ -63,6 +64,9 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
 			PrintUtilities.PrintResidualHistory(solver);
+
+			// Print task durations
+			((SolverLogger)(solver.Logger)).WriteAggregatesToConsole();
 
 			// Checks
 			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);

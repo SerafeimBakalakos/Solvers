@@ -33,25 +33,22 @@ namespace MGroup.Solvers.Multigrid.Geometric
 
 		public override void Initialize()
 		{
-			Logger.ExecuteAndTime("Define exact grids", () =>
-			{
-				gridHierarchy.DefineGrids();
-			});
+			LoggerTimer timer = Logger.CreateTimer();
 
-			Logger.ExecuteAndTime("Prepare level progression", () =>
-			{
-				levelProgression = cycleSchedule.CreateProgression(gridHierarchy.NumLevels);
-			});
+			timer.StartTask("Define exact grids");
+			gridHierarchy.DefineGrids();
+			timer.EndCurrentTask();
+
+			timer.StartTask("Prepare level progression");
+			levelProgression = cycleSchedule.CreateProgression(gridHierarchy.NumLevels);
+			timer.EndCurrentTask();
 		}
 
 		protected override void PrepareLevelProgression() { } // Done at initialization and will not change.
 
 		protected override void PrepareOperatorHierarchy(CsrMatrix systemMatrix)
 		{
-			Logger.ExecuteAndTime("Prepare prolongations, restrictions and coarse matrices", () =>
-			{
-				gmgOperatorHierarchy.BuildOperators(systemMatrix, Logger);
-			});
+			gmgOperatorHierarchy.BuildOperators(systemMatrix, Logger);
 		}
 
 		public class Builder : MultigridAlgorithmBuilderBase

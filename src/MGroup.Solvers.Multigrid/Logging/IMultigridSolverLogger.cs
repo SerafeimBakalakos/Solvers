@@ -8,10 +8,9 @@ namespace MGroup.Solvers.Multigrid.Logging
 
 	public interface IMultigridSolverLogger : ISolverLogger
 	{
-		void ExecuteAndTime(string taskName, Action operation);
+		LoggerTimer CreateTimer();
 
 		MultigridOperatorHierarchyLog GetOperatorHierarchy(int analysisStep);
-
 
 		void LogOperatorHierarchy(MultigridOperatorHierarchyLog hierarchyLog);
 	}

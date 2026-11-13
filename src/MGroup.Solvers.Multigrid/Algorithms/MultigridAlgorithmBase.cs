@@ -50,32 +50,30 @@ namespace MGroup.Solvers.Multigrid.Algorithms
 
 		public void PrepareForNewLinearSystemMatrix(CsrMatrix systemMatrix)
 		{
+			LoggerTimer timer = Logger.CreateTimer();
+
 			PrepareOperatorHierarchy(systemMatrix);
 			PrepareLevelProgression();
 
+			timer.StartTask("Prepare smoothers");
 			int numLevels = operatorHierarchy.NumLevels;
-
-			Logger.ExecuteAndTime("Prepare smoothers", () =>
+			if (smoothersHierarchy.NumLevelsTotal < numLevels)
 			{
-				if (smoothersHierarchy.NumLevelsTotal < numLevels)
-				{
-					throw new Exception($"Not enough smoothers are provided for the {numLevels} actual levels.");
-				}
-				for (int lvl = 0; lvl < numLevels - 1; lvl++)
-				{
-					smoothersHierarchy.Update(lvl, operatorHierarchy.GetSystemMatrix(lvl), areDofsModified: true);
-				}
-			});
-
-			Logger.ExecuteAndTime("Prepare coarsest level solver", () =>
+				throw new Exception($"Not enough smoothers are provided for the {numLevels} actual levels.");
+			}
+			for (int lvl = 0; lvl < numLevels - 1; lvl++)
 			{
-				coarsestSystemSolver.Initialize(operatorHierarchy.GetSystemMatrix(numLevels - 1));
-			});
+				smoothersHierarchy.Update(lvl, operatorHierarchy.GetSystemMatrix(lvl), areDofsModified: true);
+			}
+			timer.EndCurrentTask();
 
-			Logger.ExecuteAndTime("Prepare system vectors", () =>
-			{
-				vectorHierarchy.AllocateVectors(operatorHierarchy);
-			});
+			timer.StartTask("Prepare coarsest level solver");
+			coarsestSystemSolver.Initialize(operatorHierarchy.GetSystemMatrix(numLevels - 1));
+			timer.EndCurrentTask();
+
+			timer.StartTask("Prepare system vectors");
+			vectorHierarchy.AllocateVectors(operatorHierarchy);
+			timer.EndCurrentTask();
 		}
 
 		public void RunSingleCycle(Vector rhsVector, Vector solution)
@@ -86,13 +84,12 @@ namespace MGroup.Solvers.Multigrid.Algorithms
 
 		public void SolveLinearSystem(Vector rhsVector, Vector solution)
 		{
-			Logger.ExecuteAndTime("Prepare system vectors", () =>
-			{
-				vectorHierarchy.AllocateVectors(operatorHierarchy);
-			});
+			LoggerTimer timer = Logger.CreateTimer();
+			timer.StartTask("Prepare system vectors");
+			vectorHierarchy.AllocateVectors(operatorHierarchy);
+			timer.EndCurrentTask();
 
-			var watch = new Stopwatch();
-			watch.Start();
+			timer.StartTask("Execution of cycles");
 
 			CsrMatrix finestSystemMatrix = operatorHierarchy.GetSystemMatrix(0);
 			vectorHierarchy.SetFinestLevelVectors(rhsVector, solution);
@@ -122,10 +119,10 @@ namespace MGroup.Solvers.Multigrid.Algorithms
 				}
 			}
 
-			watch.Stop();
+			timer.EndCurrentTask();
 			Logger.LogIterativeAlgorithm(cycleIdx + 1, resRatio);
 			Logger.LogResidualHistory(residualHistory);
-			Logger.LogTaskDuration("Execution of cycles", watch.ElapsedMilliseconds);
+			Logger.IncrementAnalysisStep();
 
 			if (resRatio > residualTolerance)
 			{

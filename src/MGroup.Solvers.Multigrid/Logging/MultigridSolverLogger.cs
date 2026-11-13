@@ -16,17 +16,9 @@ namespace MGroup.Solvers.Multigrid.Logging
 		{
 		}
 
-		public void ExecuteAndTime(string taskName, Action operation)
-		{
-			var watch = new Stopwatch();
-			watch.Start();
-			operation();
-			watch.Stop();
-			LogTaskDuration(taskName, watch.ElapsedMilliseconds);
-		}
+		public LoggerTimer CreateTimer() => new LoggerTimer(this);
 
 		public MultigridOperatorHierarchyLog GetOperatorHierarchy(int analysisStep) => operatorHierarchies[analysisStep];
-
 
 		public void LogOperatorHierarchy(MultigridOperatorHierarchyLog hierarchyLog) => operatorHierarchies.Add(hierarchyLog);
 	}

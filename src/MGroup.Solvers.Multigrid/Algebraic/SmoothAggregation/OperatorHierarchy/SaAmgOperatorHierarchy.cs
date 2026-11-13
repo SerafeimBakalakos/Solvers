@@ -77,13 +77,16 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 		{
 			Clear();
 			var hierarchyLog = new SaAmgHierarchyLog();
+			LoggerTimer timer = logger.CreateTimer();
 
 			CsrMatrix Af = finestLevelSystemMatrix;
 			systemMatricesPerLevel.Add(Af);
 			hierarchyLog.LogSystemMatrix(Af);
 
+			timer.StartTask("Select nullspace candidate vectors at level 0");
 			Matrix Bf = candidatesSelectionStrategy.ChooseCandidateVectors(Af);
 			nullspaceCandidatesPerLevel.Add(Bf);
+			timer.EndCurrentTask();
 			hierarchyLog.LogNumNullspaceCandidateVectors(Bf.NumColumns);
 
 			int lvl = 0;
@@ -91,19 +94,26 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 			while ((lvl < numLevelsRequested - 1) && !terminationCriterion.MustStopCoarsening(Af))
 			{
 				// Aggregation
+				timer.StartTask($"Calculate strength of connection at level {lvl}");
 				CsrMatrix C = strengthOfConnectionStrategy.CalcStrengthMatrix(Af, blockSize);
+				timer.EndCurrentTask();
 				hierarchyLog.LogStrengthOfConnection(C);
 				if (!discardIntermediateData) strengthOfConnectionsPerLevel.Add(C);
 
+				timer.StartTask($"Find aggregates at level {lvl}");
 				AggregateCollection aggregates = aggregationStrategy.FindAggregates(C);
+				timer.EndCurrentTask();
 				hierarchyLog.LogNumAggregates(aggregates.NumAggregates);
 				if (!discardIntermediateData) aggregatesPerLevel.Add(aggregates);
 
 				// Smooth prolongation
-				candidatesRelaxationStrategies[lvl].ImproveCandidateVectors(Af, Bf);
-				// B is already stored
+				timer.StartTask($"Improve nullspace candidate vectors at level {lvl}");
+				candidatesRelaxationStrategies[lvl].ImproveCandidateVectors(Af, Bf); // B is already stored
+				timer.EndCurrentTask();
 
+				timer.StartTask($"Calculate tentative prolongation at level {lvl} and nullspace candidate vectors at level {lvl+1}");
 				(CsrMatrix Pt, Matrix Bc, int blockSizeCoarse) = candidatesFitting.FitCandidates(aggregates, Bf);
+				timer.EndCurrentTask();
 				hierarchyLog.LogTentativeProlongation(Pt);
 				hierarchyLog.LogNumNullspaceCandidateVectors(Bc.NumColumns);
 
@@ -113,18 +123,24 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 					nullspaceCandidatesPerLevel.Add(Bc);
 				}
 
+				timer.StartTask($"Smooth prolongation matrix at level {lvl}");
 				CsrMatrix P = prolongationSmoothingStrategy.SmoothProlongationMatrix(Pt, Af);
-				hierarchyLog.LogProlongation(P);
 				prolongationsPerLevel.Add(P);
+				timer.EndCurrentTask();
+				hierarchyLog.LogProlongation(P);
 
 				// Restriction and system matrix coarsening
+				timer.StartTask($"Calculate restriction matrix at level {lvl}");
 				CsrMatrix R = restrictionStrategy.CalcRestrictionMatrix(P);
-				hierarchyLog.LogRestriction(R);
 				restrictionsPerLevel.Add(R);
+				timer.EndCurrentTask();
+				hierarchyLog.LogRestriction(R);
 
+				timer.StartTask($"Calculate restriction matrix at level {lvl+1}");
 				CsrMatrix Ac = galerkinProductStrategy.CalcProduct(R, Af, P);
-				hierarchyLog.LogSystemMatrix(Ac);
 				systemMatricesPerLevel.Add(Ac);
+				timer.EndCurrentTask();
+				hierarchyLog.LogSystemMatrix(Ac);
 
 				// Prepare for next level
 				Af = Ac;

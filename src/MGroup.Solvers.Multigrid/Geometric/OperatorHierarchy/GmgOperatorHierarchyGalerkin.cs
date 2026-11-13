@@ -44,11 +44,14 @@ namespace MGroup.Solvers.Multigrid.Geometric.OperatorHierarchy
 		{
 			Clear();
 			var hierarchyLog = new MultigridOperatorHierarchyLog();
+			LoggerTimer timer = logger.CreateTimer();
 
 			systemMatricesPerLevel.Add(finestLevelSystemMatrix);
 			hierarchyLog.LogSystemMatrix(finestLevelSystemMatrix);
 
+			timer.StartTask("Indentify free dofs at level 0");
 			freeDofMapPerLevel.Add(freeDofProvider.FindFreeDofs());
+			timer.EndCurrentTask();
 
 			for (int lvl = 0; lvl < gridHierarchy.NumLevels - 1; lvl++)
 			{
@@ -58,24 +61,32 @@ namespace MGroup.Solvers.Multigrid.Geometric.OperatorHierarchy
 				DokRowMajor prolongationReference = prolongationStrategy.CreateProlongationMatrix(fineGrid, coarseGrid);
 
 				// Keep only the free dofs for the fine and coarse grid
+				timer.StartTask($"Indentify free dofs at level {lvl+1}");
 				int[] freeDofsFine = freeDofMapPerLevel[lvl];
 				int[] freeDofsCoarse = FindFreeDofsCoarse(prolongationReference, freeDofsFine);
 				freeDofMapPerLevel.Add(freeDofsCoarse);
+				timer.EndCurrentTask();
 
+				timer.StartTask($"Calculate prolongation matrix at level {lvl}");
 				DokRowMajor prolongationFreeDok = prolongationReference.GetSubmatrix(freeDofsFine, freeDofsCoarse);
 				CsrMatrix P = prolongationFreeDok.BuildCsrMatrix(true);
 				prolongationsPerLevel.Add(P);
+				timer.EndCurrentTask();
 				hierarchyLog.LogProlongation(P);
 
 				// Restriction matrix
+				timer.StartTask($"Calculate restriction matrix at level {lvl}");
 				CsrMatrix R = restrictionStrategy.CalcRestrictionMatrix(prolongationsPerLevel[lvl]);
 				restrictionsPerLevel.Add(R);
+				timer.EndCurrentTask();
 				hierarchyLog.LogRestriction(R);
 
 				// System matrix (with Galerkin product)
+				timer.StartTask($"Calculate system matrix at level {lvl+1}");
 				CsrMatrix Af = systemMatricesPerLevel[lvl];
 				CsrMatrix Ac = galerkinProductStrategy.CalcProduct(R, Af, P);
 				systemMatricesPerLevel.Add(Ac);
+				timer.EndCurrentTask();
 				hierarchyLog.LogSystemMatrix(Ac);
 			}
 
