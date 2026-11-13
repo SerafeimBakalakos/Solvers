@@ -30,15 +30,6 @@ namespace MGroup.Solvers.Logging
 
 		public string ExtraInfo { get; set; }
 
-		public void ExecuteTimeAndLog(string taskName, Action operation)
-		{
-			var watch = new Stopwatch();
-			watch.Start();
-			operation();
-			watch.Stop();
-			LogTaskDuration(taskName, watch.ElapsedMilliseconds);
-		}
-
 		public int GetNumDofs(int analysisStep, string category) => numDofsPerCategory[analysisStep][category];
 
 		public int GetNumIterationsOfIterativeAlgorithm(int analysisStep) => iterativeAlgorithmData[analysisStep].iterations;

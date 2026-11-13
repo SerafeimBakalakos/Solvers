@@ -55,7 +55,7 @@ namespace MGroup.Solvers.Multigrid.Algorithms
 
 			int numLevels = operatorHierarchy.NumLevels;
 
-			Logger.ExecuteTimeAndLog("Prepare smoothers", () =>
+			Logger.ExecuteAndTime("Prepare smoothers", () =>
 			{
 				if (smoothersHierarchy.NumLevelsTotal < numLevels)
 				{
@@ -67,12 +67,12 @@ namespace MGroup.Solvers.Multigrid.Algorithms
 				}
 			});
 
-			Logger.ExecuteTimeAndLog("Prepare coarsest level solver", () =>
+			Logger.ExecuteAndTime("Prepare coarsest level solver", () =>
 			{
 				coarsestSystemSolver.Initialize(operatorHierarchy.GetSystemMatrix(numLevels - 1));
 			});
 
-			Logger.ExecuteTimeAndLog("Prepare system vectors", () =>
+			Logger.ExecuteAndTime("Prepare system vectors", () =>
 			{
 				vectorHierarchy.AllocateVectors(operatorHierarchy);
 			});
@@ -86,7 +86,7 @@ namespace MGroup.Solvers.Multigrid.Algorithms
 
 		public void SolveLinearSystem(Vector rhsVector, Vector solution)
 		{
-			Logger.ExecuteTimeAndLog("Prepare system vectors", () =>
+			Logger.ExecuteAndTime("Prepare system vectors", () =>
 			{
 				vectorHierarchy.AllocateVectors(operatorHierarchy);
 			});

@@ -38,16 +38,15 @@ namespace MGroup.Solvers.Multigrid.Geometric.OperatorHierarchy
 			this.freeDofProvider = freeDofProvider;
 		}
 
-		public MultigridOperatorHierarchyLog Log { get; private set; }
-
 		public int NumLevels => gridHierarchy.NumLevels;
 
-		public void BuildOperators(CsrMatrix finestLevelSystemMatrix)
+		public void BuildOperators(CsrMatrix finestLevelSystemMatrix, IMultigridSolverLogger logger)
 		{
 			Clear();
+			var hierarchyLog = new MultigridOperatorHierarchyLog();
 
 			systemMatricesPerLevel.Add(finestLevelSystemMatrix);
-			Log.LogSystemMatrix(finestLevelSystemMatrix);
+			hierarchyLog.LogSystemMatrix(finestLevelSystemMatrix);
 
 			freeDofMapPerLevel.Add(freeDofProvider.FindFreeDofs());
 
@@ -66,24 +65,25 @@ namespace MGroup.Solvers.Multigrid.Geometric.OperatorHierarchy
 				DokRowMajor prolongationFreeDok = prolongationReference.GetSubmatrix(freeDofsFine, freeDofsCoarse);
 				CsrMatrix P = prolongationFreeDok.BuildCsrMatrix(true);
 				prolongationsPerLevel.Add(P);
-				Log.LogProlongation(P);
+				hierarchyLog.LogProlongation(P);
 
 				// Restriction matrix
 				CsrMatrix R = restrictionStrategy.CalcRestrictionMatrix(prolongationsPerLevel[lvl]);
 				restrictionsPerLevel.Add(R);
-				Log.LogRestriction(R);
+				hierarchyLog.LogRestriction(R);
 
 				// System matrix (with Galerkin product)
 				CsrMatrix Af = systemMatricesPerLevel[lvl];
 				CsrMatrix Ac = galerkinProductStrategy.CalcProduct(R, Af, P);
 				systemMatricesPerLevel.Add(Ac);
-				Log.LogSystemMatrix(Ac);
+				hierarchyLog.LogSystemMatrix(Ac);
 			}
+
+			logger.LogOperatorHierarchy(hierarchyLog);
 		}
 
 		public void Clear()
 		{
-			Log = new MultigridOperatorHierarchyLog();
 			prolongationsPerLevel.Clear();
 			restrictionsPerLevel.Clear();
 			systemMatricesPerLevel.Clear();

@@ -60,7 +60,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.OperatorHie
 			//var candidateSelectionStrategy = new Elasticity2DCartesianCandidateSelection(model, dofOrdering, StructuralDof.TranslationX, StructuralDof.TranslationY, [Lx / 2.0, Ly / 2.0]);
 
 			var hierarchy = new SaAmgOperatorHierarchy(numLevelsRequested, terminationCriterion, socStrategy, aggregationStrategy, candidateSelectionStrategy, candidateRelaxationStrategies, candidateFittingStrategy, prolongationSmoothing, restrictionStrategy, discardIntermediateData: false);
-			hierarchy.BuildOperators(systemMatrix);
+			hierarchy.BuildOperators(systemMatrix, new MockLogger());
 
 			int expectedNumLevels = Cantilever2D_8x4Elements_SaAmgResults.NumLevels;
 			Assert.Equal(expectedNumLevels, hierarchy.NumLevels);
@@ -132,7 +132,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.OperatorHie
 			}
 
 			var hierarchy = new SaAmgOperatorHierarchy(numLevelsRequested, terminationCriterion, socStrategy, aggregationStrategy, candidateSelectionStrategy, candidateRelaxationStrategies, candidateFittingStrategy, prolongationSmoothing, restrictionStrategy, discardIntermediateData: false);
-			hierarchy.BuildOperators(csrA);
+			hierarchy.BuildOperators(csrA, new MockLogger());
 
 			int expectedNumLevels = Poisson1D_12Elements_SaAmgResults.NumLevels;
 			CsrMatrix expectedA0 = Poisson1D_12Elements_SaAmgResults.GetSystemMatrix(0);

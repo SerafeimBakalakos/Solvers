@@ -71,23 +71,20 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 			tentativeProlongationsPerLevel = new List<CsrMatrix>(numLevelsRequested);
 		}
 
-		MultigridOperatorHierarchyLog IMultigridOperatorHierarchy.Log => Log;
-
-		public SaAmgHierarchyLog Log { get; private set; }
-
 		public int NumLevels { get; private set; }
 
-		public void BuildOperators(CsrMatrix finestLevelSystemMatrix)
+		public void BuildOperators(CsrMatrix finestLevelSystemMatrix, IMultigridSolverLogger logger)
 		{
 			Clear();
+			var hierarchyLog = new SaAmgHierarchyLog();
 
 			CsrMatrix Af = finestLevelSystemMatrix;
 			systemMatricesPerLevel.Add(Af);
-			Log.LogSystemMatrix(Af);
+			hierarchyLog.LogSystemMatrix(Af);
 
 			Matrix Bf = candidatesSelectionStrategy.ChooseCandidateVectors(Af);
 			nullspaceCandidatesPerLevel.Add(Bf);
-			Log.LogNumNullspaceCandidateVectors(Bf.NumColumns);
+			hierarchyLog.LogNumNullspaceCandidateVectors(Bf.NumColumns);
 
 			int lvl = 0;
 			int blockSize = 1;
@@ -95,11 +92,11 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 			{
 				// Aggregation
 				CsrMatrix C = strengthOfConnectionStrategy.CalcStrengthMatrix(Af, blockSize);
-				Log.LogStrengthOfConnection(C);
+				hierarchyLog.LogStrengthOfConnection(C);
 				if (!discardIntermediateData) strengthOfConnectionsPerLevel.Add(C);
 
 				AggregateCollection aggregates = aggregationStrategy.FindAggregates(C);
-				Log.LogNumAggregates(aggregates.NumAggregates);
+				hierarchyLog.LogNumAggregates(aggregates.NumAggregates);
 				if (!discardIntermediateData) aggregatesPerLevel.Add(aggregates);
 
 				// Smooth prolongation
@@ -107,8 +104,8 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 				// B is already stored
 
 				(CsrMatrix Pt, Matrix Bc, int blockSizeCoarse) = candidatesFitting.FitCandidates(aggregates, Bf);
-				Log.LogTentativeProlongation(Pt);
-				Log.LogNumNullspaceCandidateVectors(Bc.NumColumns);
+				hierarchyLog.LogTentativeProlongation(Pt);
+				hierarchyLog.LogNumNullspaceCandidateVectors(Bc.NumColumns);
 
 				if (!discardIntermediateData)
 				{
@@ -117,16 +114,16 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 				}
 
 				CsrMatrix P = prolongationSmoothingStrategy.SmoothProlongationMatrix(Pt, Af);
-				Log.LogProlongation(P);
+				hierarchyLog.LogProlongation(P);
 				prolongationsPerLevel.Add(P);
 
 				// Restriction and system matrix coarsening
 				CsrMatrix R = restrictionStrategy.CalcRestrictionMatrix(P);
-				Log.LogRestriction(R);
+				hierarchyLog.LogRestriction(R);
 				restrictionsPerLevel.Add(R);
 
 				CsrMatrix Ac = galerkinProductStrategy.CalcProduct(R, Af, P);
-				Log.LogSystemMatrix(Ac);
+				hierarchyLog.LogSystemMatrix(Ac);
 				systemMatricesPerLevel.Add(Ac);
 
 				// Prepare for next level
@@ -137,12 +134,12 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 			}
 
 			NumLevels = lvl + 1;
-			Log.NumLevels = NumLevels;
+			hierarchyLog.NumLevels = NumLevels;
+			logger.LogOperatorHierarchy(hierarchyLog);
 		}
 
 		public void Clear()
 		{
-			Log = new SaAmgHierarchyLog();
 			prolongationsPerLevel.Clear();
 			restrictionsPerLevel.Clear();
 			systemMatricesPerLevel.Clear();

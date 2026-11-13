@@ -9,11 +9,9 @@ namespace MGroup.Solvers.Multigrid.Algorithms
 
 	public interface IMultigridOperatorHierarchy
 	{
-		MultigridOperatorHierarchyLog Log { get; }
-
 		public int NumLevels { get; }
 
-		void BuildOperators(CsrMatrix finestLevelSystemMatrix);
+		void BuildOperators(CsrMatrix finestLevelSystemMatrix, IMultigridSolverLogger logger);
 
 		void Clear();
 

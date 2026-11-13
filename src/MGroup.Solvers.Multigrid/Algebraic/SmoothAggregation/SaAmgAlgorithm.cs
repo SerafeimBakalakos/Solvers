@@ -42,7 +42,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 		
 		protected override void PrepareLevelProgression()
 		{
-			Logger.ExecuteTimeAndLog("Prepare level progression", () =>
+			Logger.ExecuteAndTime("Prepare level progression", () =>
 			{
 				levelProgression = cycleSchedule.CreateProgression(saOperatorHierarchy.NumLevels);
 			});
@@ -50,12 +50,10 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 
 		protected override void PrepareOperatorHierarchy(CsrMatrix systemMatrix)
 		{
-			Logger.ExecuteTimeAndLog("Prepare prolongations, restrictions and coarse matrices", () =>
+			Logger.ExecuteAndTime("Prepare prolongations, restrictions and coarse matrices", () =>
 			{
-				saOperatorHierarchy.BuildOperators(systemMatrix);
+				saOperatorHierarchy.BuildOperators(systemMatrix, Logger);
 			});
-
-			Logger.LogOperatorHierarchy(saOperatorHierarchy.Log);
 		}
 
 		public class Builder : MultigridAlgorithmBuilderBase
