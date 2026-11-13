@@ -69,143 +69,168 @@ namespace MGroup.Solvers.Logging
 			numDofsPerCategory.Add(new SortedDictionary<string, int>());
 		}
 
+		public void WriteToConsole()
+		{
+			Write(Console.Out);
+		}
+
 		public void WriteToFile(string path, bool append)
 		{
 			if (append && !File.Exists(path)) append = false;
+
 			using (var writer = new StreamWriter(path, append))
 			{
-				writer.WriteLine();
-				writer.WriteLine("************************************************************************************************");
-				WriteHeader(writer);
-
-				// Dofs
-				for (int i = 0; i < currentStep; ++i)
-				{
-					foreach (var categoryDofs in numDofsPerCategory[i])
-					{
-						writer.Write($"Analysis iteration {i}: ");
-						writer.WriteLine($"Dof category = {categoryDofs.Key} - num dofs = {categoryDofs.Value}");
-					}
-				}
-
-				// Durations
-				for (int i = 0; i < currentStep; ++i)
-				{
-					foreach (var taskDuration in taskDurations[i])
-					{
-						writer.Write($"Analysis iteration {i}: ");
-						writer.WriteLine($"Task = {taskDuration.Key} - duration = {taskDuration.Value} ms");
-					}
-				}
-
-				// Iterative algorithm data
-				if (iterativeAlgorithmData.Count == currentStep) // This is false for direct solvers
-				{
-					for (int i = 0; i < currentStep; ++i)
-					{
-						(int iter, double res) = iterativeAlgorithmData[i];
-						writer.Write($"Analysis iteration {i}: ");
-						writer.WriteLine($"Iterative algorithm: num iterations = {iter} - residual norm ratio = {res}");
-					}
-				}
-
-				writer.WriteLine("************************************************************************************************");
-				writer.WriteLine();
+				Write(writer);
 			}
+		}
+
+		public void WriteAggregatesToConsole()
+		{
+			WriteAggregates(Console.Out);
 		}
 
 		public void WriteAggregatesToFile(string path, bool append)
 		{
 			if (append && !File.Exists(path)) append = false;
+
 			using (var writer = new StreamWriter(path, append))
 			{
-				writer.WriteLine();
-				writer.WriteLine("************************************************************************************************");
-				WriteHeader(writer);
-
-				// Dofs
-				var numDofsRange = new SortedDictionary<string, (int min, int max, int total)>();
-				for (int i = 0; i < currentStep; ++i)
-				{
-					foreach (var categoryDofs in numDofsPerCategory[i])
-					{
-						string category = categoryDofs.Key;
-						int numDofs = categoryDofs.Value;
-
-						bool exists = numDofsRange.TryGetValue(category, out (int min, int max, int total) rangeSoFar); 
-						if (!exists)
-						{
-							rangeSoFar.min = int.MaxValue;
-							rangeSoFar.max = int.MinValue;
-							rangeSoFar.total = 0;
-						}
-						numDofsRange[category] =
-							(
-								(numDofs < rangeSoFar.min) ? numDofs : rangeSoFar.min,
-								(numDofs > rangeSoFar.max) ? numDofs : rangeSoFar.max,
-								rangeSoFar.total + numDofs
-							);
-					}
-				}
-				foreach (var categoryRange in numDofsRange)
-				{
-					string category = categoryRange.Key;
-					(int min, int max, int total) = categoryRange.Value;
-					double average = ((double)total) / currentStep;
-					writer.WriteLine($"Dof category = {category}: min = {min} - max = {max} - average = {average}");
-				}
-
-				// Durations
-				long totalDuration = 0;
-				var taskTotalDurations = new SortedDictionary<string, long>();
-				for (int i = 0; i < currentStep; ++i)
-				{
-					foreach (var taskDuration in taskDurations[i])
-					{
-						string task = taskDuration.Key;
-						long duration = taskDuration.Value;
-						totalDuration += duration;
-						taskTotalDurations.TryGetValue(task, out long timeSoFar);
-						taskTotalDurations[task] = timeSoFar + duration;
-					}
-				}
-				foreach (var taskTime in taskTotalDurations)
-				{
-					writer.WriteLine($"Task = {taskTime.Key}: total duration = {taskTime.Value} ms");
-				}
-				writer.WriteLine($"All tasks: total duration = {totalDuration} ms");
-
-				// Iterative algorithm data
-				if (iterativeAlgorithmData.Count == currentStep) // This is false for direct solvers
-				{
-					int minIterations = int.MaxValue, maxIterations = int.MinValue;
-					double avgIterations = 0.0;
-					double minResNorm = double.MaxValue, maxResNorm = double.MinValue;
-					for (int i = 0; i < currentStep; ++i)
-					{
-						(int iter, double res) = iterativeAlgorithmData[i];
-						avgIterations += iter;
-						minIterations = (iter < minIterations) ? iter : minIterations;
-						maxIterations = (iter > maxIterations) ? iter : maxIterations;
-						minResNorm = (res < minResNorm) ? res : minResNorm;
-						maxResNorm = (res > maxResNorm) ? res : maxResNorm;
-					}
-					avgIterations /= currentStep;
-					writer.WriteLine("Iterative algorithm iterations:"
-						+ $" min = {minIterations} - max = {maxIterations} - average = {avgIterations}");
-					writer.WriteLine($"Iterative algorithm residual norm ratio: min = {minResNorm} - max = {maxResNorm}");
-				}
-
-				writer.WriteLine("************************************************************************************************");
-				writer.WriteLine();
+				WriteAggregates(writer);
 			}
 		}
 
-		private void WriteHeader(StreamWriter writer)
+		private void Write(TextWriter writer)
+		{
+			writer.WriteLine();
+			writer.WriteLine("************************************************************************************************");
+			WriteHeader(writer);
+
+			// Dofs
+			for (int i = 0; i < currentStep; ++i)
+			{
+				foreach (var categoryDofs in numDofsPerCategory[i])
+				{
+					writer.Write($"Analysis iteration {i}: ");
+					writer.WriteLine($"Dof category = {categoryDofs.Key} - num dofs = {categoryDofs.Value}");
+				}
+			}
+
+			// Durations
+			for (int i = 0; i < currentStep; ++i)
+			{
+				foreach (var taskDuration in taskDurations[i])
+				{
+					writer.Write($"Analysis iteration {i}: ");
+					writer.WriteLine($"Task = {taskDuration.Key} - duration = {taskDuration.Value} ms");
+				}
+			}
+
+			// Iterative algorithm data
+			if (iterativeAlgorithmData.Count == currentStep) // This is false for direct solvers
+			{
+				for (int i = 0; i < currentStep; ++i)
+				{
+					(int iter, double res) = iterativeAlgorithmData[i];
+					writer.Write($"Analysis iteration {i}: ");
+					writer.WriteLine($"Iterative algorithm: num iterations = {iter} - residual norm ratio = {res}");
+				}
+			}
+
+			writer.WriteLine("************************************************************************************************");
+			writer.WriteLine();
+		}
+
+		private void WriteAggregates(TextWriter writer)
+		{
+			writer.WriteLine();
+			writer.WriteLine("************************************************************************************************");
+			WriteHeader(writer);
+
+			// Dofs
+			var numDofsRange = new SortedDictionary<string, (int min, int max, int total)>();
+			for (int i = 0; i < currentStep; ++i)
+			{
+				foreach (var categoryDofs in numDofsPerCategory[i])
+				{
+					string category = categoryDofs.Key;
+					int numDofs = categoryDofs.Value;
+
+					bool exists = numDofsRange.TryGetValue(category, out (int min, int max, int total) rangeSoFar); 
+					if (!exists)
+					{
+						rangeSoFar.min = int.MaxValue;
+						rangeSoFar.max = int.MinValue;
+						rangeSoFar.total = 0;
+					}
+					numDofsRange[category] =
+						(
+							(numDofs < rangeSoFar.min) ? numDofs : rangeSoFar.min,
+							(numDofs > rangeSoFar.max) ? numDofs : rangeSoFar.max,
+							rangeSoFar.total + numDofs
+						);
+				}
+			}
+			foreach (var categoryRange in numDofsRange)
+			{
+				string category = categoryRange.Key;
+				(int min, int max, int total) = categoryRange.Value;
+				double average = ((double)total) / currentStep;
+				writer.WriteLine($"Dof category = {category}: min = {min} - max = {max} - average = {average}");
+			}
+
+			// Durations
+			long totalDuration = 0;
+			var taskTotalDurations = new SortedDictionary<string, long>();
+			for (int i = 0; i < currentStep; ++i)
+			{
+				foreach (var taskDuration in taskDurations[i])
+				{
+					string task = taskDuration.Key;
+					long duration = taskDuration.Value;
+					totalDuration += duration;
+					taskTotalDurations.TryGetValue(task, out long timeSoFar);
+					taskTotalDurations[task] = timeSoFar + duration;
+				}
+			}
+			foreach (var taskTime in taskTotalDurations)
+			{
+				writer.WriteLine($"Task = {taskTime.Key}: total duration = {taskTime.Value} ms");
+			}
+			writer.WriteLine($"All tasks: total duration = {totalDuration} ms");
+
+			// Iterative algorithm data
+			if (iterativeAlgorithmData.Count == currentStep) // This is false for direct solvers
+			{
+				int minIterations = int.MaxValue, maxIterations = int.MinValue;
+				double avgIterations = 0.0;
+				double minResNorm = double.MaxValue, maxResNorm = double.MinValue;
+				for (int i = 0; i < currentStep; ++i)
+				{
+					(int iter, double res) = iterativeAlgorithmData[i];
+					avgIterations += iter;
+					minIterations = (iter < minIterations) ? iter : minIterations;
+					maxIterations = (iter > maxIterations) ? iter : maxIterations;
+					minResNorm = (res < minResNorm) ? res : minResNorm;
+					maxResNorm = (res > maxResNorm) ? res : maxResNorm;
+				}
+				avgIterations /= currentStep;
+				writer.WriteLine("Iterative algorithm iterations:"
+					+ $" min = {minIterations} - max = {maxIterations} - average = {avgIterations}");
+				writer.WriteLine($"Iterative algorithm residual norm ratio: min = {minResNorm} - max = {maxResNorm}");
+			}
+
+			writer.WriteLine("************************************************************************************************");
+			writer.WriteLine();
+		}
+
+		private void WriteHeader(TextWriter writer)
 		{
 			writer.WriteLine(DateTime.Now);
 			writer.WriteLine("Solver: " + solverName);
-			writer.WriteLine($"Info: {ExtraInfo.TrimEnd('\r', '\n')}");
+			if (!string.IsNullOrEmpty(ExtraInfo))
+			{
+				writer.WriteLine($"Info: {ExtraInfo.TrimEnd('\r', '\n')}");
+			}
 		}
 	}
 }
