@@ -32,7 +32,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Utilities
 
 		public void LogOperatorHierarchy(MultigridOperatorHierarchyLog hierarchyLog) { }
 
-		public void LogTaskDuration(string task, long duration) => throw new NotImplementedException();
+		public void LogTaskDuration(string task, long duration) { }
 
 		public void WriteAggregatesToFile(string path, bool append) => throw new NotImplementedException();
 
