@@ -26,7 +26,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.OperatorHierarchy
 		private readonly INullspaceCandidatesFittingStrategy candidatesFitting;
 		private readonly INearNullspaceCandidatesRelaxationStrategy[] candidatesRelaxationStrategies;
 		private readonly INearNullspaceCandidatesSelectionStrategy candidatesSelectionStrategy;
-		private readonly GalerkinProductCsr galerkinProductStrategy = new();
+		private readonly GalerkinProductCsr galerkinProductStrategy = new GalerkinProductCsr(dropNumericalZeros: true);
 		private readonly IProlongationSmoothingStrategy prolongationSmoothingStrategy;
 		private readonly IRestrictionStrategy restrictionStrategy;
 		private readonly IStrengthOfConnection strengthOfConnectionStrategy;

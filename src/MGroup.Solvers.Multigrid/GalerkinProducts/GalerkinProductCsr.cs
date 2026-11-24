@@ -10,8 +10,12 @@ namespace MGroup.Solvers.Multigrid.GalerkinProducts
 
 	public class GalerkinProductCsr : IGalerkinProduct
 	{
-		private CsrMatrix prolongationCsr;
-		private CscMatrix prolongationCsc;
+		private readonly bool dropNumericalZeros;
+
+		public GalerkinProductCsr(bool dropNumericalZeros)
+		{
+			this.dropNumericalZeros = dropNumericalZeros;
+		}
 
 		public IMatrix CalcProduct(IReadOnlyMatrix restriction, IReadOnlyMatrix fineGridMatrix, IReadOnlyMatrix prolongation)
 		{
@@ -33,14 +37,8 @@ namespace MGroup.Solvers.Multigrid.GalerkinProducts
 
 		public CsrMatrix CalcProduct(CsrMatrix restriction, CsrMatrix fineGridMatrix, CsrMatrix prolongation)
 		{
-			if (prolongation != this.prolongationCsr)
-			{
-				this.prolongationCsr = prolongation;
-				this.prolongationCsc = Conversions.CsrToCsc(this.prolongationCsr);
-			}
-
-			CscMatrix temp = CsrCscMultiplications.CsrTimesCscToCsc(fineGridMatrix, prolongationCsc);
-			return CsrCscMultiplications.CsrTimesCscToCsr(restriction, temp);
+			CsrMatrix temp = CsrCsrMultiplications.CsrTimesCsrToCsr(fineGridMatrix, prolongation, dropNumericalZeros, sortColumnIndicesOfRows: false);
+			return CsrCsrMultiplications.CsrTimesCsrToCsr(restriction, temp, dropNumericalZeros, sortColumnIndicesOfRows: true);
 		}
 	}
 }

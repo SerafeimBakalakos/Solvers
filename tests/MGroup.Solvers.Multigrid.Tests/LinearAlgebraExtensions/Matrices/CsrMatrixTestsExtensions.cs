@@ -7,6 +7,7 @@ namespace MGroup.Solvers.Multigrid.Tests.LinearAlgebraExtensions.Matrices
 	using System.Threading.Tasks;
 
 	using MGroup.LinearAlgebra.Matrices;
+	using MGroup.Solvers.LinearAlgebraExtensions.Commons;
 	using MGroup.Solvers.LinearAlgebraExtensions.Matrices;
 	using MGroup.Solvers.Multigrid.Tests.LinearAlgebraExtensions.TestData;
 	using MGroup.Solvers.Multigrid.Tests.LinearAlgebraExtensions.Unchanged;
@@ -228,6 +229,71 @@ namespace MGroup.Solvers.Multigrid.Tests.LinearAlgebraExtensions.Matrices
 
 			var comparer = new MatrixComparer(tolerance: 1E-20);
 			comparer.AssertEqual(scaledValuesExpected, matrix.RawValues);
+		}
+
+		[Fact]
+		public static void TestSortColumnIndicesOfEachRow()
+		{
+			int numRows = 7;
+			int numCols = 9;
+
+			int[] rowOffsets =
+			{
+				0, 3, 5, 5, 9, 11, 14, 16
+			};
+
+			int[] colIndices =
+			{
+				7, 2, 5,
+				8, 0,
+				// Row 2 (empty)
+				6, 3, 1, 8,
+				4, 2,
+				5, 0, 7,
+				3, 1
+			};
+
+			double[] values =
+			{
+				70.0, 20.0, 50.0,
+				80.0, 10.0,
+				// Row 2 (empty)
+				60.0, 30.0, 10.0, 80.0,
+				40.0, 20.0,
+				50.0, 10.0, 70.0,
+				30.0, 10.0
+			};
+
+			int[] expectedRowOffsets = new[] { 0, 3, 5, 5, 9, 11, 14, 16 }; // Sorting must not change the row structure.
+
+			int[] expectedColIndices =
+			{
+				2, 5, 7,
+				0, 8,
+				// Empty row
+				1, 3, 6, 8,
+				2, 4,
+				0, 5, 7,
+				1, 3
+			};
+
+			double[] expectedValues =
+			{
+				20.0, 50.0, 70.0,
+				10.0, 80.0,
+				// Empty row
+				10.0, 30.0, 60.0, 80.0,
+				20.0, 40.0,
+				10.0, 50.0, 70.0,
+				10.0, 30.0
+			};
+
+			var csr = CsrMatrix.CreateFromArrays(numRows, numCols, values, colIndices, rowOffsets, checkInput: true);
+			csr.SortColumnIndicesOfEachRow();
+
+			Assert.Equal(expectedColIndices, colIndices);
+			Assert.Equal(expectedValues, values);
+			Assert.Equal(expectedRowOffsets, rowOffsets);
 		}
 
 		// Test case 1: 12 x 12 matrix with 3 x 3 blocks. The result is a 4 x 4 matrix.

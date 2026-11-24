@@ -19,7 +19,7 @@ namespace MGroup.Solvers.Multigrid.Geometric.OperatorHierarchy
 		private readonly IGridHierarchy gridHierarchy;
 		private readonly IGeometricProlongationStrategy prolongationStrategy;
 		private readonly IRestrictionStrategy restrictionStrategy;
-		private readonly GalerkinProductCsr galerkinProductStrategy = new();
+		private readonly GalerkinProductCsr galerkinProductStrategy = new GalerkinProductCsr(dropNumericalZeros: true);
 		private readonly IFreeDofProvider freeDofProvider;
 
 		// Necessary

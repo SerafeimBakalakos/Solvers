@@ -32,8 +32,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation.Smoothing
 			CsrMatrix P = tentativeProlongationMatrix;
 			for (int k = 0; k < degree; k++) // Smooth the prolongation matrix one or more times
 			{
-				CscMatrix colMajorP = Conversions.CsrToCsc(P);
-				CsrMatrix temp = CsrCscMultiplications.CsrTimesCscToCsr(weightedA, colMajorP);
+				CsrMatrix temp = CsrCsrMultiplications.CsrTimesCsrToCsr(weightedA, P, dropNumericalZeros: true, sortColumnIndicesOfRows: true);
 				P = CsrCsrBinaryOperations.CsrMinusCsrCanonical(P, temp);
 			}
 

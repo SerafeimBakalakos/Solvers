@@ -21,10 +21,12 @@ namespace MGroup.Solvers.Multigrid.Tests.GalerkinProducts
 
 	public static class GalerkinProductCsrTests
 	{
-		[Fact]
-		public static void TestCalcProduct_Cantilever8x4Elements()
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public static void TestCalcProduct_Cantilever8x4Elements(bool dropNumericalZeros)
 		{
-			var galerkin = new GalerkinProductCsr();
+			var galerkin = new GalerkinProductCsr(dropNumericalZeros);
 
 			// Expected
 			CsrMatrix expectedA0 = Cantilever2D_8x4Elements_SaAmgResults.GetSystemMatrix(0);
@@ -44,15 +46,17 @@ namespace MGroup.Solvers.Multigrid.Tests.GalerkinProducts
 			AssertUtilities.AssertEqualCsr(expectedA2, computedA2, tolerance: 1E-13);
 		}
 
-		[Fact]
-		public static void TestCalcProduct_Poisson12Elements()
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public static void TestCalcProduct_Poisson12Elements(bool dropNumericalZeros)
 		{
 			CsrMatrix P = Poisson1D_12Elements_SaAmgResults.GetProlongationMatrix(0, dampingFactor: 4.0 / 3.0, degree: 1);
 			CsrMatrix R = Poisson1D_12Elements_SaAmgResults.GetRestrictionMatrix(0);
 			CsrMatrix Af = Poisson1D_12Elements_SaAmgResults.GetSystemMatrix(0);
 			CsrMatrix expectedAc = Poisson1D_12Elements_SaAmgResults.GetSystemMatrix(1);
 
-			var galerkin = new GalerkinProductCsr();
+			var galerkin = new GalerkinProductCsr(dropNumericalZeros);
 			CsrMatrix Ac = galerkin.CalcProduct(R, Af, P);
 
 			AssertUtilities.AssertEqualCsr(expectedAc, Ac, tolerance: 1E-15);

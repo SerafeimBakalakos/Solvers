@@ -251,5 +251,37 @@ namespace MGroup.Solvers.LinearAlgebraExtensions.Matrices
 		{
 			Array.Fill(matrix.RawValues, value);
 		}
+
+		public static void SortColumnIndicesOfEachRow(this CsrMatrix matrix)
+		{
+			int numRows = matrix.NumRows;
+			double[] values = matrix.RawValues;
+			int[] colIndices = matrix.RawColIndices;
+			int[] rowOffsets = matrix.RawRowOffsets;
+
+			for (int i = 0; i < numRows; i++)
+			{
+				int start = rowOffsets[i];
+				int end = rowOffsets[i + 1];
+
+				for (int j = start + 1; j < end; j++)
+				{
+					int col = colIndices[j];
+					double value = values[j];
+
+					int k = j - 1;
+
+					while (k >= start && colIndices[k] > col)
+					{
+						colIndices[k + 1] = colIndices[k];
+						values[k + 1] = values[k];
+						k--;
+					}
+
+					colIndices[k + 1] = col;
+					values[k + 1] = value;
+				}
+			}
+		}
 	}
 }
