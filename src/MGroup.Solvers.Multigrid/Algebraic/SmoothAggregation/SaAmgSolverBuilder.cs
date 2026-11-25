@@ -60,7 +60,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 			return new StandaloneMultigridSolver(algebraicModel, mg);
 		}
 
-		public IterativeSolverWithMultigridPreconditioner BuildPcgMultigridSolver(Model model, PcgAlgorithm pcg)
+		public IterativeSolverWithMultigridPreconditioner BuildPcgMultigridSolver(Model model, PcgAlgorithm.Factory pcgBuilder)
 		{
 			GlobalAlgebraicModel<CsrMatrix> algebraicModel = BuildAlgebraicModel(model);
 
@@ -72,7 +72,7 @@ namespace MGroup.Solvers.Multigrid.Algebraic.SmoothAggregation
 
 			SaAmgAlgorithm mg = multigridBuilder.Build();
 
-			return new IterativeSolverWithMultigridPreconditioner(algebraicModel, mg, pcg);
+			return new IterativeSolverWithMultigridPreconditioner(algebraicModel, mg, pcgBuilder);
 		}
 
 		private GlobalAlgebraicModel<CsrMatrix> BuildAlgebraicModel(Model model)

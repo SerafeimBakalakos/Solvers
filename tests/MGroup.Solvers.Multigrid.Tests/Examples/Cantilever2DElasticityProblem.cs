@@ -77,10 +77,10 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 				{
 					int[] nodes =
 					{
-						GlobalNode(i,     j,     numElementsX),
-						GlobalNode(i + 1, j,     numElementsX),
-						GlobalNode(i + 1, j + 1, numElementsX),
-						GlobalNode(i,     j + 1, numElementsX)
+						GlobalNode(i,     j,     numElementsX, numElementsY),
+						GlobalNode(i + 1, j,     numElementsX, numElementsY),
+						GlobalNode(i + 1, j + 1, numElementsX, numElementsY),
+						GlobalNode(i,     j + 1, numElementsX, numElementsY)
 					};
 
 					var dofs = new int[8];
@@ -117,7 +117,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 
 			for (int j = 0; j <= numElementsY; j++)
 			{
-				int node = GlobalNode(numElementsX, j, numElementsX);
+				int node = GlobalNode(numElementsX, j, numElementsX, numElementsY);
 				int verticalDof = GetDof(node, 1, numElementsX);
 				b[verticalDof] += loadPerNode;
 			}
@@ -148,7 +148,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 			{
 				for (int i = 0; i < numNodesX; i++)
 				{
-					int nodeID = GlobalNode(i, j, numElementsX);
+					int nodeID = GlobalNode(i, j, numElementsX, numElementsY);
 					double x = i * hx;
 					double y = j * hy;
 					model.NodesDictionary[nodeID] = new Node(nodeID, x, y);
@@ -168,10 +168,10 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 				{
 					INode[] nodes =
 					{
-						model.GetNode(GlobalNode(i,     j,     numElementsX)),
-						model.GetNode(GlobalNode(i + 1, j,     numElementsX)),
-						model.GetNode(GlobalNode(i + 1, j + 1, numElementsX)),
-						model.GetNode(GlobalNode(i,     j + 1, numElementsX))
+						model.GetNode(GlobalNode(i,     j,     numElementsX, numElementsY)),
+						model.GetNode(GlobalNode(i + 1, j,     numElementsX, numElementsY)),
+						model.GetNode(GlobalNode(i + 1, j + 1, numElementsX, numElementsY)),
+						model.GetNode(GlobalNode(i,     j + 1, numElementsX, numElementsY))
 					};
 
 					ContinuumElement2D element = elemFactory.CreateElement(CellType.Quad4, nodes);
@@ -260,7 +260,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 				{
 					if (i == 0) continue; // At x = 0, all dofs are constrained
 
-					int nodeID = GlobalNode(i, j, numElementsX);
+					int nodeID = GlobalNode(i, j, numElementsX, numElementsY);
 
 					for (int dofType = 0; dofType < 2; dofType++) // In order: translation x, translation y
 					{
@@ -350,8 +350,11 @@ namespace MGroup.Solvers.Multigrid.Tests.Examples
 			return Ke;
 		}
 
-		private static int GlobalNode(int i, int j, int numElementsX)
+		private static int GlobalNode(int i, int j, int numElementsX, int numElementsY)
 		{
+			//#region DEBUG
+			//return i * (numElementsY + 1) + j;
+			//#endregion
 			return j * (numElementsX + 1) + i;
 		}
 

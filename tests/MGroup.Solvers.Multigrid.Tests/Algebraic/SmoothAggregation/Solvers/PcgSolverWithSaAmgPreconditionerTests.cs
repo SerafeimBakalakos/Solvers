@@ -73,18 +73,16 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Solvers
 			// Setup PCG
 			var pcgBuilder = new PcgAlgorithm.Factory();
 			pcgBuilder.ResidualTolerance = 1E-8;
-			pcgBuilder.Logger = new ResidualNormRatioLogger();
-			PcgAlgorithm pcg = pcgBuilder.Build();
 
 			// Setup multigrid solver
 			var solverBuilder = new SaAmgSolverBuilder(mgBuilder);
 			solverBuilder.DropToleranceForSmallEntriesOfSystemMatrix = 1E-10;
 			solverBuilder.ConfigureForElasticity2D(translationDofs, centroid);
-			IterativeSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcg);
+			IterativeSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcgBuilder);
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
-			PrintUtilities.PrintResidualHistory(solver, pcg);
+			//PrintUtilities.PrintResidualHistory(solver, pcgBuilder);
 
 			// Checks
 			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);
@@ -117,14 +115,12 @@ namespace MGroup.Solvers.Multigrid.Tests.Algebraic.SmoothAggregation.Solvers
 			// Setup PCG
 			var pcgBuilder = new PcgAlgorithm.Factory();
 			pcgBuilder.ResidualTolerance = 1E-8;
-			pcgBuilder.Logger = new ResidualNormRatioLogger();
-			PcgAlgorithm pcg = pcgBuilder.Build();
 
 			// Setup multigrid solver
 			var solverBuilder = new SaAmgSolverBuilder(mgBuilder);
 			solverBuilder.DropToleranceForSmallEntriesOfSystemMatrix = 1E-10;
 			solverBuilder.ConfigureForElasticity3D(translationDofs, centroid);
-			IterativeSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcg);
+			IterativeSolverWithMultigridPreconditioner solver = solverBuilder.BuildPcgMultigridSolver(model, pcgBuilder);
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);

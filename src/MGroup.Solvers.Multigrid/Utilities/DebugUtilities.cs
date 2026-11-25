@@ -10,6 +10,21 @@ namespace MGroup.Solvers.Multigrid.Utilities
 
 	public static class DebugUtilities
 	{
+		public static SortedDictionary<int, double> ExtractNonZero(double[] vector)
+		{
+			var result = new SortedDictionary<int, double>();
+
+			for (int i = 0; i < vector.Length; i++)
+			{
+				if (vector[i] != 0.0)
+				{
+					result.Add(i, vector[i]);
+				}
+			}
+
+			return result;
+		}
+
 		public static (int[] rows, int[] columns, double[] values) GetNonZerosColMajor(IReadOnlyMatrix matrix, bool zeroBased = false)
 			=> GetNonZerosColMajor((CsrMatrix)matrix, zeroBased);
 

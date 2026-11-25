@@ -8,6 +8,15 @@ namespace MGroup.Solvers.Logging
 	{
 		private readonly List<double> residuals = new List<double>(2);
 
+		public ResidualNormHistory() { }
+
+		public ResidualNormHistory(IReadOnlyList<double> residuals, bool isInitialResidualStored)
+		{
+			this.residuals.AddRange(residuals);
+			this.IsInitialResidualStored = isInitialResidualStored;
+			this.NumSolverIterations = isInitialResidualStored ? residuals.Count - 1 : residuals.Count;
+		}
+
 		public bool IsInitialResidualStored { get; private set; } = false;
 
 		public int NumSolverIterations { get; private set; }

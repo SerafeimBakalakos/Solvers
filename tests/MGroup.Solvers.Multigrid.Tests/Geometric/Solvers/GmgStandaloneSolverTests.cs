@@ -40,17 +40,29 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 	public static class GmgStandaloneSolverTests
 	{
 		[Fact]
-		private static void TestCantilever2D()
+		private static void TestCantilever2D_64x128()
 		{
-			int numElementsY = 64;
-			Model model = Cantilever2DElasticityProblem.CreateModel(numElementsY);
-			UniformGrid2D grid = Cantilever2DElasticityProblem.CreateGridFinest(numElementsY);
-			IDofType[] dofsPerNode = [StructuralDof.TranslationX, StructuralDof.TranslationY];
+			// Setup model
+			int[] numElements = [64, 128];
+			var grid = new UniformGrid2D(numElements[0] + 1, numElements[1] + 1);
+			grid.SetMajorAxis(0);
+
+			var example = new CantileverQuad4ElasticExample();
+			example.LengthX = 1.0;
+			example.LengthY = 2.0;
+			example.Thickness = 1.0;
+			example.YoungModulus = 9E5;
+			example.PoissonRatio = 0.3;
+			example.EndPointLoad = 6000;
+			example.ParallelToX = true;
+			Model model = example.CreateFemModel(grid);
 
 			// Setup multigrid algorithm
+			IDofType[] dofsPerNode = [StructuralDof.TranslationX, StructuralDof.TranslationY];
 			var prolongation = new Prolongation2DStrategy(numDofsPerNode: 2);
 			var mgBuilder = new GmgAlgorithm.Builder(prolongation, grid, numLevelsRequested: 4, maxCycles: 100);
 			mgBuilder.SetSmoothers(new StationaryIterationSmoother(new SgsIterationCsr(), numSteps: 1));
+			//mgBuilder.SetSmoothers(new StationaryIterationSmoother(new JacobiIterationCsr(), numSteps: 1));
 			mgBuilder.CoarsestSystemSolver = new CholeskyCscCoarseSolver(mgBuilder.LinearAlgebraProvider, new AmdSymmetricOrdering());
 			mgBuilder.CycleSchedule = new VCycleSchedule();
 			mgBuilder.DiscardIntermediateHierarchyData = true;
@@ -63,15 +75,23 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
-			PrintUtilities.PrintResidualHistory(solver);
 
-			// Print task durations
-			((SolverLogger)(solver.Logger)).WriteAggregatesToConsole();
+			// Print data
+			//PrintUtilities.PrintResidualHistory(solver);
+			//((SolverLogger)(solver.Logger)).WriteAggregatesToConsole(); // durations
 
-			// Checks
-			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);
+			// Check correctness
+			Model refModel = example.CreateFemModel(grid);
 			LinearStaticAnalysisUtilities.AssertEqualResultsAsDirectSolver(solution, refModel, 1E-8, 1E-7);
-			LinearStaticAnalysisUtilities.AssertConvergence(solver, mgBuilder.ResidualTolerance, numCyclesExpected: 1);
+
+			// Check convergence
+			LinearStaticAnalysisUtilities.AssertConvergence(solver, mgBuilder.ResidualTolerance, numCyclesExpected: 10);
+			double[] residualNormsExpected =
+			[
+				5.28270544E+02, 5.43392477E+01, 6.68731513E+00, 1.25276774E+00, 2.58059876E-01, 5.40977289E-02, 1.14398782E-02, 2.44196072E-03, 5.26337327E-04, 1.14464903E-04, 2.50848982E-05
+			];
+			ResidualNormHistory residualHistory = ((SolverLogger)solver.Logger).GetResidualHistory(analysisStep: 0);
+			AssertUtilities.AssertEqualResidualHistories(residualNormsExpected, residualHistory, tolerance: 1E-7);
 		}
 
 		[Fact]
@@ -117,7 +137,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 		[InlineData(4, Cycles.F, Smoothers.GS, 1.0, 2, 10)]
 		[InlineData(3, Cycles.V, Smoothers.GS, 1.0, 2, 12)]
 		[InlineData(2, Cycles.V, Smoothers.GS, 1.0, 2, 10)]
-		private static void Test_Cantilever2D_CaseB(int numLevels, Cycles cycle, Smoothers smoother, double relaxFactor, int smoothingSteps, int numCyclesExpected)
+		private static void Test_Cantilever2D_32x160(int numLevels, Cycles cycle, Smoothers smoother, double relaxFactor, int smoothingSteps, int numCyclesExpected)
 		{
 			int[] numElements = [32, 160];
 			(Model model, UniformGrid2D grid) = CreateModelForCantilever2D_CaseB(numElements);
@@ -154,7 +174,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 
 			var example = new CantileverQuad4ElasticExample();
 			example.LengthX = 0.4;
-			example.LengthY = 2;
+			example.LengthY = 2.0;
 			example.Thickness = 0.1;
 			example.YoungModulus = 200E6;
 			example.PoissonRatio = 0.3;

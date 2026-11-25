@@ -12,28 +12,40 @@ namespace MGroup.Solvers.Multigrid
 	using MGroup.MSolve.Solution;
 	using MGroup.MSolve.Solution.AlgebraicModel;
 	using MGroup.MSolve.Solution.LinearSystem;
+	using MGroup.Solvers.LinearAlgebraExtensions.Iterative.PreconditionedConjugateGradient;
+	using MGroup.Solvers.LinearAlgebraExtensions.Iterative.PreconditionedConjugateGradient.Logging;
 	using MGroup.Solvers.LinearSystem;
+	using MGroup.Solvers.Logging;
 	using MGroup.Solvers.Multigrid.Algorithms;
+	using MGroup.Solvers.Multigrid.Logging;
 
 	public class IterativeSolverWithMultigridPreconditioner : ISolver
 	{
 		private readonly GlobalAlgebraicModel<CsrMatrix> algebraicModel;
 		private readonly IMultigridAlgorithm multigrid;
 		private readonly PcgAlgorithm pcg;
+		private readonly ResidualNormLogger pcgLogger;
 		private readonly MultigridPreconditioner preconditioner;
+		private MultigridSolverLogger solverLogger;
 
 		private bool isInitialized = false;
 		private bool systemMatrixHasChanged = true;
 
-		public IterativeSolverWithMultigridPreconditioner(GlobalAlgebraicModel<CsrMatrix> algebraicModel, IMultigridAlgorithm multigrid, PcgAlgorithm pcg)
+		public IterativeSolverWithMultigridPreconditioner(GlobalAlgebraicModel<CsrMatrix> algebraicModel, IMultigridAlgorithm multigrid, PcgAlgorithm.Factory pcgBuilder)
 		{
 			this.algebraicModel = algebraicModel;
 			this.multigrid = multigrid;
-			this.pcg = pcg;
 			this.preconditioner = new MultigridPreconditioner(multigrid);
 
+			// Use specif convergence and logging in PCG
+			pcgBuilder.Convergence = new PureResidualConvergence_v2();
+			pcgBuilder.Logger = new ResidualNormLogger();
+			this.pcg = pcgBuilder.Build();
+
 			Name = "PCG solver with " + multigrid.Name + " preconditioner";
-			Logger = multigrid.Logger;
+			solverLogger = new MultigridSolverLogger(Name);
+
+			pcgLogger = (ResidualNormLogger)(pcg.Logger);
 
 			LinearSystem = algebraicModel.LinearSystem;
 			LinearSystem.Observers.Add(this);
@@ -43,7 +55,7 @@ namespace MGroup.Solvers.Multigrid
 
 		IGlobalLinearSystem ISolver.LinearSystem => LinearSystem;
 
-		public ISolverLogger Logger { get; }
+		public ISolverLogger Logger => solverLogger;
 
 		public GlobalLinearSystem<CsrMatrix> LinearSystem { get; set; }
 
@@ -81,8 +93,9 @@ namespace MGroup.Solvers.Multigrid
 			IterativeStatistics stats = pcg.Solve(finestMatrix, preconditioner, LinearSystem.RhsVector, LinearSystem.Solution, true);
 
 			watch.Stop();
-			Logger.LogIterativeAlgorithm(stats.NumIterationsRequired, stats.ResidualNormRatioEstimation);
-			Logger.LogTaskDuration("Execution of cycles", watch.ElapsedMilliseconds);
+			solverLogger.LogIterativeAlgorithm(stats.NumIterationsRequired, stats.ResidualNormRatioEstimation);
+			solverLogger.LogTaskDuration("Execution of cycles", watch.ElapsedMilliseconds);
+			solverLogger.LogResidualHistory(new ResidualNormHistory(pcgLogger.ResidualNorms, isInitialResidualStored: true));
 
 			if (!stats.HasConverged)
 			{
