@@ -102,7 +102,6 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 			int[] numElements = [16, 32, 48];
 			//int[] numElements = [8, 16, 24];
 			var grid = new UniformGrid3D(numElements[0] + 1, numElements[1] + 1, numElements[2] + 1);
-			//grid.SetMajorMinorAxis(2, 0);
 			grid.SetMajorMinorAxis(0, 2); // Different node order affects the results, due to smoother sensitivity
 
 			var example = new CantileverHexa8ElasticExample();
