@@ -2,6 +2,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 {
 	using System;
 	using System.Collections.Generic;
+	using System.Diagnostics;
 	using System.Linq;
 	using System.Text;
 	using System.Threading.Tasks;
@@ -78,7 +79,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 
 			// Print data
 			//PrintUtilities.PrintResidualHistory(solver);
-			//((SolverLogger)(solver.Logger)).WriteAggregatesToConsole(); // durations
+			((SolverLogger)(solver.Logger)).WriteAggregatesToConsole(); // durations
 
 			// Check correctness
 			Model refModel = example.CreateFemModel(grid);
@@ -97,19 +98,33 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 		[Fact]
 		private static void TestCantilever3D()
 		{
-			int numElementsY = 16;
-			Model model = Cantilever3DElasticityProblem.CreateModel(numElementsY);
-			UniformGrid3D grid = Cantilever3DElasticityProblem.CreateGridFinest(numElementsY);
-			IDofType[] dofsPerNode = [StructuralDof.TranslationX, StructuralDof.TranslationY, StructuralDof.TranslationZ];
+			// Setup model
+			int[] numElements = [16, 32, 48];
+			//int[] numElements = [8, 16, 24];
+			var grid = new UniformGrid3D(numElements[0] + 1, numElements[1] + 1, numElements[2] + 1);
+			//grid.SetMajorMinorAxis(2, 0);
+			grid.SetMajorMinorAxis(0, 2); // Different node order affects the results, due to smoother sensitivity
+
+			var example = new CantileverHexa8ElasticExample();
+			example.LengthX = 1.0;
+			example.LengthY = 2.0;
+			example.LengthZ = 3.0;
+			example.YoungModulus = 9E5;
+			example.PoissonRatio = 0.3;
+			example.SupportedAxis = 2;
+			example.EndPointLoads = [3000, 4000, 0];
+			Model model = example.CreateFemModel(grid);
+			
 
 			// Setup multigrid algorithm
+			IDofType[] dofsPerNode = [StructuralDof.TranslationX, StructuralDof.TranslationY, StructuralDof.TranslationZ];
 			var prolongation = new Prolongation3DStrategy(numDofsPerNode: 3);
 			var mgBuilder = new GmgAlgorithm.Builder(prolongation, grid, numLevelsRequested: 3, maxCycles: 100);
 			mgBuilder.SetSmoothers(new StationaryIterationSmoother(new SgsIterationCsr(), numSteps: 1));
 			mgBuilder.CoarsestSystemSolver = new CholeskyCscCoarseSolver(mgBuilder.LinearAlgebraProvider, new AmdSymmetricOrdering());
 			mgBuilder.CycleSchedule = new VCycleSchedule();
 			mgBuilder.DiscardIntermediateHierarchyData = true;
-			mgBuilder.ResidualTolerance = 1E-7;
+			mgBuilder.ResidualTolerance = 1E-9;
 
 			// Setup multigrid solver
 			var solverBuilder = new GmgSolverBuilder(mgBuilder);
@@ -118,12 +133,22 @@ namespace MGroup.Solvers.Multigrid.Tests.Geometric.Solvers
 
 			// Run analysis
 			IVector solution = LinearStaticAnalysisUtilities.RunAnalysis(model, solver.AlgebraicModel, solver);
-			//PrintUtilities.PrintResidualHistory(solver);
 
-			// Checks
-			Model refModel = Cantilever2DElasticityProblem.CreateModel(numElementsY);
-			LinearStaticAnalysisUtilities.AssertEqualResultsAsDirectSolver(solution, refModel, 1E-8, 1E-7);
-			LinearStaticAnalysisUtilities.AssertConvergence(solver, mgBuilder.ResidualTolerance, numCyclesExpected: 1);
+			// Print data
+			//PrintUtilities.PrintResidualHistory(solver);
+			((SolverLogger)(solver.Logger)).WriteAggregatesToConsole(); // durations
+
+			// Check correctness
+			LinearStaticAnalysisUtilities.AssertCorrectSolution(solver.LinearSystem, 1E-7);
+
+			// Check convergence
+			LinearStaticAnalysisUtilities.AssertConvergence(solver, mgBuilder.ResidualTolerance, numCyclesExpected: 15);
+			double[] residualNormsExpected =
+			[
+				2.11100165E+02, 1.43307314E+02, 1.41179467E+01, 1.79999230E+00, 3.37446345E-01, 7.43205650E-02, 1.72950409E-02, 4.12950573E-03, 1.00136214E-03, 2.45434845E-04, 6.06405561E-05, 1.50772086E-05, 3.76785204E-06, 9.45623342E-07, 2.38193580E-07, 6.01914592E-08
+			];
+			ResidualNormHistory residualHistory = ((SolverLogger)solver.Logger).GetResidualHistory(analysisStep: 0);
+			AssertUtilities.AssertEqualResidualHistories(residualNormsExpected, residualHistory, tolerance: 1E-5);
 		}
 
 		[Theory]

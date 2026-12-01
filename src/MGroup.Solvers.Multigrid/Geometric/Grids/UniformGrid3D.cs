@@ -41,7 +41,7 @@ namespace MGroup.Solvers.Multigrid.Geometric.Grids
 
 		public UniformCartesianMesh3D CreateMesh(double[] minCoords, double[] maxCoords)
 		{
-			var numElements = new int[] { NumNodesPerAxis[0] - 1, NumNodesPerAxis[1] - 1 };
+			var numElements = new int[] { NumNodesPerAxis[0] - 1, NumNodesPerAxis[1] - 1, NumNodesPerAxis[2] - 1 };
 			var meshBuilder = new UniformCartesianMesh3D.Builder(minCoords, maxCoords, numElements)
 				.SetElementNodeOrderDefault()
 				.SetMajorMinorAxis(AxesMajorToMinor[0], AxesMajorToMinor[2])

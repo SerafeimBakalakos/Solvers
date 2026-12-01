@@ -54,10 +54,10 @@ namespace MGroup.Solvers.Assemblers
 		public CsrMatrix BuildGlobalMatrix(ISubdomainFreeDofOrdering dofOrdering, IEnumerable<IElementType> elements, 
             IElementMatrixProvider matrixProvider)
         {
-            int numFreeDofs = dofOrdering.NumFreeDofs;
+			int numFreeDofs = dofOrdering.NumFreeDofs;
             var subdomainMatrix = DokRowMajor.CreateEmpty(numFreeDofs, numFreeDofs);
 
-			// Assemnle element matrices
+			// Assemble element matrices
 			if (isMatrixSymmetric)
 			{
 				foreach (IElementType element in elements)
@@ -102,7 +102,7 @@ namespace MGroup.Solvers.Assemblers
                 Debug.Assert(Utilities.AreEqual(cachedColIndices, colIndices));
                 Debug.Assert(Utilities.AreEqual(cachedRowOffsets, rowOffsets));
             }
-            return CsrMatrix.CreateFromArrays(numFreeDofs, numFreeDofs, values, cachedColIndices, cachedRowOffsets, false);
+			return CsrMatrix.CreateFromArrays(numFreeDofs, numFreeDofs, values, cachedColIndices, cachedRowOffsets, false);
         }
 
         //public (CsrMatrix matrixFreeFree, IMatrixView matrixFreeConstr, IMatrixView matrixConstrFree,

@@ -14,6 +14,7 @@ namespace MGroup.Solvers.Multigrid.Tests.Utilities
 	using MGroup.MSolve.Discretization.Entities;
 	using MGroup.MSolve.Solution;
 	using MGroup.MSolve.Solution.AlgebraicModel;
+	using MGroup.MSolve.Solution.LinearSystem;
 	using MGroup.NumericalAnalyzers;
 	using MGroup.Solvers.Direct;
 	using MGroup.Solvers.LinearSystem;
@@ -23,6 +24,14 @@ namespace MGroup.Solvers.Multigrid.Tests.Utilities
 
 	public static class LinearStaticAnalysisUtilities
 	{
+		public static void AssertCorrectSolution(IGlobalLinearSystem linearSystem, double tolerance)
+		{
+			IVector Ax = linearSystem.Matrix.Multiply(linearSystem.Solution);
+			IVector residual = linearSystem.RhsVector.Subtract(Ax);
+			double norm = residual.Norm2();
+			Assert.InRange(norm, 0, tolerance);
+		}
+
 		public static void AssertEqualResultsAsDirectSolver(IVector solution, Model model, double normTolerance, double entryWiseTolerance)
 		{
 			// Reference solution
