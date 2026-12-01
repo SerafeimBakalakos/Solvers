@@ -27,6 +27,7 @@ namespace MGroup.Solvers.LinearAlgebraExtensions.Iterative.PreconditionedConjuga
 		public void Initialize(PcgAlgorithmBase pcg)
 		{
 			Denominator = pcg.Rhs.Norm2();
+			ResidualNorm = Denominator;
 		}
 	}
 }
